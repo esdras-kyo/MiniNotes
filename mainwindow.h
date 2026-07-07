@@ -28,6 +28,8 @@ private:
 
     void newFile();
     void openFile();
+    void saveFile();
+    void saveFileAs();
 
 };
 #endif // MAINWINDOW_H
