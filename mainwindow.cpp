@@ -7,18 +7,21 @@
 #include <QFile>
 #include <QMessageBox>
 #include <QFileInfo>
+#include <QCloseEvent>
 
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
 {
     editor = new QPlainTextEdit(this);
-
     setCentralWidget(editor);
+
+    connect(editor, &QPlainTextEdit::textChanged,
+            this, &MainWindow::onTextChanged);
 
     createMenus();
 
-    setWindowTitle("Unitled - MiniNotes");
+    updateWindowTitle();
     resize(800, 600);
 }
 
@@ -56,12 +59,21 @@ void MainWindow::createMenus(){
 }
 
 void MainWindow::newFile(){
+    if (!maybeSave()) {
+        return;
+    }
+
     editor->clear();
     currentFilePath.clear();
-    setWindowTitle("Untitled - MiniNotes");
+    isModified = false;
+    updateWindowTitle();
 }
 
 void MainWindow::openFile(){
+    if (!maybeSave()) {
+        return;
+    }
+
     QString filePath = QFileDialog::getOpenFileName(
         this,
         "Open File",
@@ -84,7 +96,9 @@ void MainWindow::openFile(){
     editor->setPlainText(in.readAll());
 
     currentFilePath = filePath;
-    setWindowTitle(QFileInfo(filePath).fileName() + " - MiniNotes");
+    isModified = false;
+    updateWindowTitle();
+
 }
 
 void MainWindow::saveFile(){
@@ -102,7 +116,8 @@ void MainWindow::saveFile(){
     QTextStream out(&file);
     out << editor->toPlainText();
 
-    setWindowTitle(QFileInfo(currentFilePath).fileName() + " - MiniNotes");
+    isModified = false;
+    updateWindowTitle();
 }
 
 void MainWindow::saveFileAs(){
@@ -117,4 +132,62 @@ void MainWindow::saveFileAs(){
 
     currentFilePath = filePath;
     saveFile();
+}
+
+void MainWindow::onTextChanged()
+{
+    isModified = true;
+    updateWindowTitle();
+}
+
+void MainWindow::updateWindowTitle()
+{
+    QString fileName;
+
+    if (currentFilePath.isEmpty()) {
+        fileName = "Untitled";
+    } else {
+        fileName = QFileInfo(currentFilePath).fileName();
+    }
+
+    if (isModified) {
+        fileName += "*";
+    }
+
+    setWindowTitle(fileName + " - MiniNotes");
+}
+
+
+bool MainWindow::maybeSave()
+{
+    if (!isModified) {
+        return true;
+    }
+
+    QMessageBox::StandardButton result = QMessageBox::warning(
+        this,
+        "Unsaved Changes",
+        "The document has unsaved changes.\nDo you want to save them?",
+        QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel
+        );
+
+    if (result == QMessageBox::Save) {
+        saveFile();
+        return !isModified;
+    }
+
+    if (result == QMessageBox::Cancel) {
+        return false;
+    }
+
+    return true;
+}
+
+void MainWindow::closeEvent(QCloseEvent *event)
+{
+    if (maybeSave()) {
+        event->accept();
+    } else {
+        event->ignore();
+    }
 }

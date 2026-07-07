@@ -19,10 +19,14 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override;
 
+protected:
+    void closeEvent(QCloseEvent *event) override;
+
 private:
     QPlainTextEdit *editor;
 
     QString currentFilePath;
+    bool isModified;
 
     void createMenus();
 
@@ -30,6 +34,10 @@ private:
     void openFile();
     void saveFile();
     void saveFileAs();
+
+    void onTextChanged();
+    void updateWindowTitle();
+    bool maybeSave();
 
 };
 #endif // MAINWINDOW_H
