@@ -21,5 +21,12 @@ public:
 
 private:
     QPlainTextEdit *editor;
+
+    QString currentFilePath;
+
+    void createMenus();
+
+    void newFile();
+
 };
 #endif // MAINWINDOW_H
