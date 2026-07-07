@@ -27,6 +27,7 @@ private:
     void createMenus();
 
     void newFile();
+    void openFile();
 
 };
 #endif // MAINWINDOW_H

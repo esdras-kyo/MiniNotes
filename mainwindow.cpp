@@ -2,6 +2,10 @@
 #include <QPlainTextEdit>
 #include <QMenuBar>
 #include <QMenu>
+#include <QAction>
+#include <QFileDialog>
+#include <QFile>
+#include <QMessageBox>
 
 
 MainWindow::MainWindow(QWidget *parent)
@@ -30,10 +34,40 @@ void MainWindow::createMenus(){
     newAction->setShortcut(QKeySequence::New);
     connect(newAction, &QAction::triggered, this, &MainWindow::newFile);
 
+    QAction *openAction = fileMenu->addAction("&Open");
+    openAction->setShortcut(QKeySequence::Open);
+    connect(openAction, &QAction::triggered, this, &MainWindow::openFile);
+
 }
 
 void MainWindow::newFile(){
     editor->clear();
     currentFilePath.clear();
     setWindowTitle("Untitled - MiniNotes");
+}
+
+void MainWindow::openFile(){
+    QString filePath = QFileDialog::getOpenFileName(
+        this,
+        "Open File",
+        QString(),
+        "Text Files (*.txt);;All Files (*)"
+        );
+
+    if(filePath.isEmpty()){
+        return;
+    }
+
+    QFile file(filePath);
+
+    if(!file.open(QIODevice::ReadOnly | QIODevice::Text)){
+        QMessageBox::warning(this, "Error", "Could not open file.");
+        return;
+    }
+
+    QTextStream in(&file);
+    editor->setPlainText(in.readAll());
+
+    currentFilePath = filePath;
+    setWindowTitle(QFileInfo(filePath).fileName() + " - MiniNotes");
 }
