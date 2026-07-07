@@ -9,6 +9,8 @@ class MainWindow;
 }
 QT_END_NAMESPACE
 
+class QPlainTextEdit;
+
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
@@ -18,6 +20,6 @@ public:
     ~MainWindow() override;
 
 private:
-    Ui::MainWindow *ui;
+    QPlainTextEdit *editor;
 };
 #endif // MAINWINDOW_H
